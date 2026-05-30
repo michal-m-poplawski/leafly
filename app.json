@@ -42,7 +42,8 @@
           "color": "#2D5A1B",
           "iosDisplayInForeground": true
         }
-      ]
+      ],
+      "@react-native-community/datetimepicker"
     ],
     "experiments": {
       "typedRoutes": true,

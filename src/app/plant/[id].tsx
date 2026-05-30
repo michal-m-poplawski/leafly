@@ -13,6 +13,7 @@ import {
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
+import { DayPicker } from '@/components/DayPicker';
 import { PlantMascot } from '@/components/illustrations/PlantMascot';
 import { TrashCan } from '@/components/illustrations/TrashCan';
 import { WaterDrop } from '@/components/illustrations/WaterDrop';
@@ -23,14 +24,13 @@ import { Plant, getDaysUntilWatering } from '@/store/plants';
 
 export default function PlantDetailScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
-  const { plants, update, remove, water } = usePlants();
+  const { plants, update, remove, water, devMakeDue, devTestNotification } = usePlants();
 
   const [plant, setPlant] = useState<Plant | null>(null);
   const [isEditing, setIsEditing] = useState(false);
   const [editName, setEditName] = useState('');
-  const [editInterval, setEditInterval] = useState('');
+  const [editInterval, setEditInterval] = useState(7);
   const [nameError, setNameError] = useState('');
-  const [intervalError, setIntervalError] = useState('');
   const [saving, setSaving] = useState(false);
 
   useEffect(() => {
@@ -38,7 +38,7 @@ export default function PlantDetailScreen() {
     setPlant(found);
     if (found && !isEditing) {
       setEditName(found.name);
-      setEditInterval(String(found.wateringIntervalDays));
+      setEditInterval(found.wateringIntervalDays);
     }
   }, [plants, id]);
 
@@ -48,20 +48,13 @@ export default function PlantDetailScreen() {
   const isDue = days <= 0;
 
   const handleSave = async () => {
-    let valid = true;
     if (!editName.trim()) {
       setNameError('Please enter a plant name.');
-      valid = false;
+      return;
     }
-    const num = parseInt(editInterval, 10);
-    if (!editInterval || isNaN(num) || num < 1) {
-      setIntervalError('Please enter a number of days (minimum 1).');
-      valid = false;
-    }
-    if (!valid) return;
 
     setSaving(true);
-    await update(id, { name: editName.trim(), wateringIntervalDays: num });
+    await update(id, { name: editName.trim(), wateringIntervalDays: editInterval });
     setSaving(false);
     setIsEditing(false);
   };
@@ -83,9 +76,8 @@ export default function PlantDetailScreen() {
   const cancelEdit = () => {
     setIsEditing(false);
     setEditName(plant.name);
-    setEditInterval(String(plant.wateringIntervalDays));
+    setEditInterval(plant.wateringIntervalDays);
     setNameError('');
-    setIntervalError('');
   };
 
   return (
@@ -126,15 +118,8 @@ export default function PlantDetailScreen() {
                 />
                 {nameError ? <Text style={styles.errorText}>{nameError}</Text> : null}
 
-                <Text style={styles.editLabel}>Water every (days)</Text>
-                <TextInput
-                  style={styles.editInput}
-                  value={editInterval}
-                  onChangeText={(v) => { setEditInterval(v.replace(/[^0-9]/g, '')); setIntervalError(''); }}
-                  keyboardType="number-pad"
-                  returnKeyType="done"
-                />
-                {intervalError ? <Text style={styles.errorText}>{intervalError}</Text> : null}
+                <Text style={styles.editLabel}>Water every</Text>
+                <DayPicker value={editInterval} onChange={setEditInterval} />
 
                 <View style={styles.editActions}>
                   <TouchableOpacity style={styles.cancelBtn} onPress={cancelEdit}>
@@ -177,16 +162,36 @@ export default function PlantDetailScreen() {
               </View>
             )}
           </View>
+
+          {__DEV__ && !isEditing && (
+            <View style={styles.devBox}>
+              <Text style={styles.devTitle}>Dev tools</Text>
+              <TouchableOpacity
+                style={styles.devBtn}
+                onPress={() => devMakeDue(id)}
+                activeOpacity={0.85}>
+                <Text style={styles.devBtnText}>Make this plant due now</Text>
+              </TouchableOpacity>
+              <TouchableOpacity
+                style={styles.devBtn}
+                onPress={async () => {
+                  await devTestNotification(plant.name);
+                  Alert.alert(
+                    'Test notification scheduled',
+                    'It will arrive in ~5 seconds. Background the app to see the banner.',
+                  );
+                }}
+                activeOpacity={0.85}>
+                <Text style={styles.devBtnText}>Send test notification (5s)</Text>
+              </TouchableOpacity>
+            </View>
+          )}
         </ScrollView>
 
-        {/* Bottom buttons */}
+        {/* Bottom button */}
         <TouchableOpacity style={styles.waterButton} onPress={() => water(id)} activeOpacity={0.85}>
           <WaterDrop height={20} color="#FFFFFF" />
           <Text style={styles.waterButtonText}>Mark as watered</Text>
-        </TouchableOpacity>
-
-        <TouchableOpacity style={styles.addButton} onPress={() => router.replace('/')} activeOpacity={0.85}>
-          <Text style={styles.addButtonText}>Add a new plant</Text>
         </TouchableOpacity>
       </KeyboardAvoidingView>
     </SafeAreaView>
@@ -336,18 +341,33 @@ const styles = StyleSheet.create({
     fontWeight: '800',
     fontFamily: 'ui-rounded',
   },
-  addButton: {
-    backgroundColor: Leafly.button,
-    borderRadius: Radius.pill,
-    paddingVertical: 18,
-    alignItems: 'center',
-    marginHorizontal: 20,
-    marginBottom: 8,
+  devBox: {
+    marginTop: 24,
+    padding: 16,
+    borderRadius: Radius.md,
+    borderWidth: 1,
+    borderStyle: 'dashed',
+    borderColor: Leafly.textMuted,
+    gap: 10,
   },
-  addButtonText: {
-    color: Leafly.buttonText,
-    fontSize: 17,
+  devTitle: {
+    fontSize: 12,
     fontWeight: '800',
+    color: Leafly.textMuted,
+    textTransform: 'uppercase',
+    letterSpacing: 1,
+    fontFamily: 'ui-rounded',
+  },
+  devBtn: {
+    paddingVertical: 12,
+    borderRadius: Radius.sm,
+    alignItems: 'center',
+    backgroundColor: '#E4EFDC',
+  },
+  devBtnText: {
+    fontSize: 15,
+    fontWeight: '700',
+    color: Leafly.greenDark,
     fontFamily: 'ui-rounded',
   },
 });

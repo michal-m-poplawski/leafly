@@ -1,4 +1,5 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
+import DateTimePicker from '@react-native-community/datetimepicker';
 import * as Notifications from 'expo-notifications';
 import { router } from 'expo-router';
 import { useEffect, useState } from 'react';
@@ -8,7 +9,6 @@ import {
   StyleSheet,
   Switch,
   Text,
-  TextInput,
   TouchableOpacity,
   View,
 } from 'react-native';
@@ -23,8 +23,11 @@ export default function SettingsScreen() {
   const { rescheduleAll } = usePlants();
 
   const [notificationsOn, setNotificationsOn] = useState(false);
-  const [hourInput, setHourInput] = useState('08');
-  const [minuteInput, setMinuteInput] = useState('00');
+  const [time, setTime] = useState(() => {
+    const d = new Date();
+    d.setHours(8, 0, 0, 0);
+    return d;
+  });
   const [saving, setSaving] = useState(false);
 
   useEffect(() => {
@@ -33,8 +36,9 @@ export default function SettingsScreen() {
         settings.notificationHour !== null && settings.notificationMinute !== null;
       setNotificationsOn(hasTime);
       if (hasTime) {
-        setHourInput(String(settings.notificationHour!).padStart(2, '0'));
-        setMinuteInput(String(settings.notificationMinute!).padStart(2, '0'));
+        const d = new Date();
+        d.setHours(settings.notificationHour!, settings.notificationMinute!, 0, 0);
+        setTime(d);
       }
     }
   }, [settings]);
@@ -61,17 +65,8 @@ export default function SettingsScreen() {
   };
 
   const handleSave = async () => {
-    const hour = parseInt(hourInput, 10);
-    const minute = parseInt(minuteInput, 10);
-
-    if (isNaN(hour) || hour < 0 || hour > 23) {
-      Alert.alert('Invalid time', 'Hour must be between 0 and 23.');
-      return;
-    }
-    if (isNaN(minute) || minute < 0 || minute > 59) {
-      Alert.alert('Invalid time', 'Minute must be between 0 and 59.');
-      return;
-    }
+    const hour = time.getHours();
+    const minute = time.getMinutes();
 
     setSaving(true);
     await update({ notificationHour: hour, notificationMinute: minute });
@@ -128,25 +123,16 @@ export default function SettingsScreen() {
         {notificationsOn && (
           <View style={styles.timeRow}>
             <Text style={styles.rowLabel}>Reminder time</Text>
-            <View style={styles.timeInputs}>
-              <TextInput
-                style={styles.timeInput}
-                value={hourInput}
-                onChangeText={(v) => setHourInput(v.replace(/[^0-9]/g, '').slice(0, 2))}
-                keyboardType="number-pad"
-                maxLength={2}
-                selectTextOnFocus
-              />
-              <Text style={styles.timeSep}>:</Text>
-              <TextInput
-                style={styles.timeInput}
-                value={minuteInput}
-                onChangeText={(v) => setMinuteInput(v.replace(/[^0-9]/g, '').slice(0, 2))}
-                keyboardType="number-pad"
-                maxLength={2}
-                selectTextOnFocus
-              />
-            </View>
+            <DateTimePicker
+              value={time}
+              mode="time"
+              display="spinner"
+              is24Hour
+              onChange={(_, selected) => {
+                if (selected) setTime(selected);
+              }}
+              style={styles.timePicker}
+            />
           </View>
         )}
       </View>
@@ -227,32 +213,13 @@ const styles = StyleSheet.create({
     fontFamily: 'ui-rounded',
   },
   timeRow: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'center',
-  },
-  timeInputs: {
-    flexDirection: 'row',
-    alignItems: 'center',
+    alignItems: 'stretch',
     gap: 4,
   },
-  timeInput: {
-    backgroundColor: '#F4FAF1',
-    borderRadius: Radius.sm,
-    borderWidth: 1,
-    borderColor: Leafly.inputBorder,
-    width: 54,
-    height: 46,
-    textAlign: 'center',
-    fontSize: 18,
-    fontWeight: '700',
-    color: Leafly.textDark,
-    fontFamily: 'ui-rounded',
-  },
-  timeSep: {
-    fontSize: 20,
-    fontWeight: '800',
-    color: Leafly.green,
+  timePicker: {
+    alignSelf: 'center',
+    width: 240,
+    height: 180,
   },
   hint: {
     fontSize: 13,

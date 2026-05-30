@@ -16,6 +16,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { PlantMascot } from '@/components/illustrations/PlantMascot';
 import { WateringCan } from '@/components/illustrations/WateringCan';
 import { WaterDrop } from '@/components/illustrations/WaterDrop';
+import { DayPicker } from '@/components/DayPicker';
 import { ThoughtBubble } from '@/components/ThoughtBubble';
 import { WaterDrops } from '@/components/WaterDrops';
 import { Leafly, Radius } from '@/constants/leafly';
@@ -28,9 +29,8 @@ const STEPS: Step[] = ['welcome', 'name', 'interval', 'finish'];
 export default function OnboardingScreen() {
   const [stepIndex, setStepIndex] = useState(0);
   const [plantName, setPlantName] = useState('');
-  const [interval, setInterval] = useState('');
+  const [interval, setInterval] = useState(7);
   const [nameError, setNameError] = useState('');
-  const [intervalError, setIntervalError] = useState('');
   const fade = useRef(new Animated.Value(1)).current;
 
   const step = STEPS[stepIndex];
@@ -50,16 +50,8 @@ export default function OnboardingScreen() {
       }
       setNameError('');
     }
-    if (step === 'interval') {
-      const num = parseInt(interval, 10);
-      if (!interval || isNaN(num) || num < 1) {
-        setIntervalError('Please enter a number of days (minimum 1).');
-        return;
-      }
-      setIntervalError('');
-    }
     if (step === 'finish') {
-      await addPlant(plantName.trim(), parseInt(interval, 10));
+      await addPlant(plantName.trim(), interval);
       await saveSettings({ onboardingCompleted: true });
       router.replace('/');
       return;
@@ -90,11 +82,7 @@ export default function OnboardingScreen() {
               />
             )}
             {step === 'interval' && (
-              <IntervalStep
-                value={interval}
-                onChange={(v) => { setInterval(v.replace(/[^0-9]/g, '')); setIntervalError(''); }}
-                error={intervalError}
-              />
+              <IntervalStep value={interval} onChange={setInterval} />
             )}
             {step === 'finish' && <FinishStep />}
           </Animated.View>
@@ -156,11 +144,9 @@ function NameStep({
 function IntervalStep({
   value,
   onChange,
-  error,
 }: {
-  value: string;
-  onChange: (v: string) => void;
-  error: string;
+  value: number;
+  onChange: (v: number) => void;
 }) {
   return (
     <View style={styles.stepContainer}>
@@ -171,21 +157,9 @@ function IntervalStep({
       </View>
       <View style={styles.field}>
         <Text style={styles.fieldLabel}>Every:</Text>
-        <View style={styles.intervalRow}>
-          <TextInput
-            style={[styles.input, styles.intervalInput]}
-            placeholder="5 days"
-            placeholderTextColor={Leafly.placeholder}
-            value={value}
-            onChangeText={onChange}
-            keyboardType="number-pad"
-            returnKeyType="done"
-          />
-          <Text style={styles.daysLabel}>days</Text>
-        </View>
-        {error ? <Text style={styles.error}>{error}</Text> : null}
+        <DayPicker value={value} onChange={onChange} />
         <View style={styles.dropsPreview}>
-          <WaterDrops total={parseInt(value, 10) || 0} filled={parseInt(value, 10) || 0} size={22} />
+          <WaterDrops total={value} filled={value} size={22} />
         </View>
       </View>
     </View>
@@ -280,21 +254,6 @@ const styles = StyleSheet.create({
     fontSize: 16,
     color: Leafly.textDark,
     alignSelf: 'stretch',
-    fontFamily: 'ui-rounded',
-  },
-  intervalRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 12,
-  },
-  intervalInput: {
-    flex: 1,
-    alignSelf: 'auto',
-  },
-  daysLabel: {
-    fontSize: 16,
-    color: Leafly.green,
-    fontWeight: '600',
     fontFamily: 'ui-rounded',
   },
   dropsPreview: {

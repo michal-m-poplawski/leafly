@@ -133,6 +133,36 @@ export async function scheduleNotificationsForPlant(
   return ids;
 }
 
+/**
+ * DEV ONLY: backdate a plant so it is due for watering today (daysUntil = 0),
+ * letting you test the "needs watering" UI and the water button.
+ */
+export async function devSetPlantDue(id: string): Promise<void> {
+  const plants = await loadPlants();
+  const plant = plants.find((p) => p.id === id);
+  if (!plant) return;
+  const d = new Date();
+  d.setDate(d.getDate() - plant.wateringIntervalDays);
+  await updatePlant(id, { lastWateredAt: d.toISOString().split('T')[0] });
+}
+
+/**
+ * DEV ONLY: fire a real "needs watering" notification a few seconds from now so
+ * you can verify delivery + permissions without waiting for the scheduled time.
+ */
+export async function devSendTestNotification(plantName: string): Promise<void> {
+  await Notifications.scheduleNotificationAsync({
+    content: {
+      title: `${plantName} needs watering! 💧`,
+      body: `Don't forget to water ${plantName} today.`,
+    },
+    trigger: {
+      type: Notifications.SchedulableTriggerInputTypes.TIME_INTERVAL,
+      seconds: 5,
+    },
+  });
+}
+
 export async function rescheduleAllNotifications(
   hour: number,
   minute: number,

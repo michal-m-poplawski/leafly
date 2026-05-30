@@ -14,6 +14,7 @@ import {
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
+import { DayPicker } from '@/components/DayPicker';
 import { PlantCard } from '@/components/PlantCard';
 import { PlantMascot } from '@/components/illustrations/PlantMascot';
 import { Leafly, Radius } from '@/constants/leafly';
@@ -24,9 +25,8 @@ export default function HomeScreen() {
   const { plants, loading, refresh, add, water } = usePlants();
   const [showAddModal, setShowAddModal] = useState(false);
   const [addName, setAddName] = useState('');
-  const [addInterval, setAddInterval] = useState('');
+  const [addInterval, setAddInterval] = useState(7);
   const [addNameError, setAddNameError] = useState('');
-  const [addIntervalError, setAddIntervalError] = useState('');
   const [saving, setSaving] = useState(false);
 
   useFocusEffect(
@@ -37,26 +37,18 @@ export default function HomeScreen() {
 
   const resetForm = () => {
     setAddName('');
-    setAddInterval('');
+    setAddInterval(7);
     setAddNameError('');
-    setAddIntervalError('');
   };
 
   const handleAddPlant = async () => {
-    let valid = true;
     if (!addName.trim()) {
       setAddNameError('Please enter a plant name.');
-      valid = false;
+      return;
     }
-    const num = parseInt(addInterval, 10);
-    if (!addInterval || isNaN(num) || num < 1) {
-      setAddIntervalError('Please enter a number of days (minimum 1).');
-      valid = false;
-    }
-    if (!valid) return;
 
     setSaving(true);
-    await add(addName.trim(), num);
+    await add(addName.trim(), addInterval);
     setSaving(false);
     setShowAddModal(false);
     resetForm();
@@ -144,17 +136,8 @@ export default function HomeScreen() {
               />
               {addNameError ? <Text style={styles.inputError}>{addNameError}</Text> : null}
 
-              <Text style={styles.inputLabel}>Water every (days)</Text>
-              <TextInput
-                style={styles.input}
-                placeholder="e.g. 7"
-                placeholderTextColor={Leafly.placeholder}
-                value={addInterval}
-                onChangeText={(v) => { setAddInterval(v.replace(/[^0-9]/g, '')); setAddIntervalError(''); }}
-                keyboardType="number-pad"
-                returnKeyType="done"
-              />
-              {addIntervalError ? <Text style={styles.inputError}>{addIntervalError}</Text> : null}
+              <Text style={styles.inputLabel}>Water every</Text>
+              <DayPicker value={addInterval} onChange={setAddInterval} />
 
               <TouchableOpacity
                 style={[styles.modalAddBtn, saving && styles.modalAddBtnDisabled]}

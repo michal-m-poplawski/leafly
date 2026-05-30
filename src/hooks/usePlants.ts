@@ -4,6 +4,8 @@ import {
   Plant,
   addPlant,
   deletePlant,
+  devSendTestNotification,
+  devSetPlantDue,
   loadPlants,
   markAsWatered,
   rescheduleAllNotifications,
@@ -103,5 +105,28 @@ export function usePlants() {
     [refresh],
   );
 
-  return { plants, loading, refresh, add, update, remove, water, rescheduleAll };
+  const devMakeDue = useCallback(
+    async (id: string) => {
+      await devSetPlantDue(id);
+      await refresh();
+    },
+    [refresh],
+  );
+
+  const devTestNotification = useCallback(async (plantName: string) => {
+    await devSendTestNotification(plantName);
+  }, []);
+
+  return {
+    plants,
+    loading,
+    refresh,
+    add,
+    update,
+    remove,
+    water,
+    rescheduleAll,
+    devMakeDue,
+    devTestNotification,
+  };
 }
