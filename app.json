@@ -8,7 +8,9 @@
     "scheme": "leafly",
     "userInterfaceStyle": "automatic",
     "ios": {
-      "icon": "./assets/expo.icon"
+      "icon": "./assets/expo.icon",
+      "bundleIdentifier": "com.michal.leafly",
+      "buildNumber": "1"
     },
     "android": {
       "adaptiveIcon": {
