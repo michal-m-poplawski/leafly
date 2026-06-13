@@ -9,7 +9,7 @@
     "userInterfaceStyle": "automatic",
     "ios": {
       "icon": "./assets/expo.icon",
-      "bundleIdentifier": "com.michal.leafly",
+      "bundleIdentifier": "com.mehow.leafly",
       "buildNumber": "1"
     },
     "android": {
