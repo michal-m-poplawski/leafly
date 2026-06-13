@@ -111,7 +111,7 @@ export default function SettingsScreen() {
         <Text style={styles.sectionTitle}>Notifications</Text>
 
         <View style={styles.row}>
-          <Text style={styles.rowLabel}>Daily reminders</Text>
+          <Text style={styles.rowLabel}>Reminders</Text>
           <Switch
             value={notificationsOn}
             onValueChange={handleToggle}
@@ -138,7 +138,7 @@ export default function SettingsScreen() {
       </View>
 
       <Text style={styles.hint}>
-        We&apos;ll remind you every day at this time while a plant needs watering.
+        We&apos;ll remind you at this time whenever a plant needs watering.
       </Text>
 
       <TouchableOpacity
