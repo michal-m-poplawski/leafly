@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Leafly — Support</title>
+  <style>
+    :root {
+      --bg: #DBEDD0;
+      --card: #ffffff;
+      --green: #4C9A43;
+      --blue: #4FAAD6;
+      --text: #3A4A3A;
+      --muted: #7A8A77;
+      --border: #86CB8E;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, "SF Pro Rounded", "Segoe UI", system-ui, sans-serif;
+      line-height: 1.6;
+      padding: 32px 20px 64px;
+    }
+    .wrap { max-width: 680px; margin: 0 auto; }
+    header { text-align: center; margin-bottom: 32px; }
+    .logo { font-size: 40px; font-weight: 800; color: var(--blue); margin: 16px 0 4px; }
+    .tagline { color: var(--green); font-weight: 600; margin: 0; }
+    .card {
+      background: var(--card);
+      border: 1.5px solid var(--border);
+      border-radius: 20px;
+      padding: 24px 28px;
+      margin-bottom: 20px;
+      box-shadow: 0 2px 10px rgba(46,90,27,0.08);
+    }
+    h2 { color: var(--green); font-size: 20px; margin: 0 0 12px; }
+    h3 { color: var(--text); font-size: 16px; margin: 20px 0 6px; }
+    a { color: var(--blue); font-weight: 600; }
+    .muted { color: var(--muted); font-size: 14px; }
+    ul { padding-left: 20px; }
+    li { margin-bottom: 6px; }
+    .email {
+      display: inline-block;
+      background: var(--green);
+      color: #fff;
+      text-decoration: none;
+      font-weight: 700;
+      padding: 12px 22px;
+      border-radius: 24px;
+      margin-top: 8px;
+    }
+    footer { text-align: center; color: var(--muted); font-size: 13px; margin-top: 32px; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <div class="logo">Leafly 🌱</div>
+      <p class="tagline">Plant watering reminders</p>
+    </header>
+
+    <div class="card">
+      <h2>Need a hand?</h2>
+      <p>
+        We're happy to help with any questions, bugs, or suggestions for Leafly.
+        The best way to reach us is by email — we usually reply within a couple of days.
+      </p>
+      <a class="email" href="mailto:leafly.watering.reminder@gmail.com?subject=Leafly%20Support">Email Support</a>
+      <p class="muted" style="margin-top:14px;">leafly.watering.reminder@gmail.com</p>
+    </div>
+
+    <div class="card">
+      <h2>Frequently asked questions</h2>
+
+      <h3>How do I add a plant?</h3>
+      <p>Tap <strong>Add a new plant</strong> on the home screen, give it a name, and choose how often it needs watering. That's it!</p>
+
+      <h3>How do the water drops work?</h3>
+      <p>Each plant shows one drop per day in its watering cycle. The drops fade out one by one as the next watering day approaches, so you can see at a glance how long you have.</p>
+
+      <h3>When does a plant turn blue?</h3>
+      <p>A plant's card turns blue the moment it's due for watering. Tap <strong>Mark as watered</strong> (on the card or the plant's detail screen) to reset its countdown.</p>
+
+      <h3>How do I turn on reminders?</h3>
+      <p>Open <strong>Settings</strong> from the menu on the home screen, switch on <strong>Reminders</strong>, allow notifications, and pick the time of day you'd like to be reminded.</p>
+
+      <h3>Why am I not getting notifications?</h3>
+      <p>Make sure notifications are allowed for Leafly in your iPhone's <strong>Settings &gt; Notifications &gt; Leafly</strong>, and that Reminders are switched on inside the app with a time selected.</p>
+
+      <h3>Where is my data stored?</h3>
+      <p>Everything stays on your device. Leafly has no account and no cloud — your plants and settings never leave your phone. See our <a href="privacy.html">Privacy Policy</a>.</p>
+
+      <h3>How do I edit or delete a plant?</h3>
+      <p>Tap a plant on the home screen to open its detail screen. Use <strong>Edit</strong> to change its name or schedule, or the trash icon to delete it.</p>
+    </div>
+
+    <footer>
+      © 2026 Michał Popławski · Leafly · <a href="privacy.html">Privacy Policy</a>
+    </footer>
+  </div>
+</body>
+</html>
